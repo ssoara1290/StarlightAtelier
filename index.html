@@ -215,7 +215,7 @@ function draw(){
   const tip=fresh1?'⬇ 하늘에 나타난 별을 눌러 별빛을 모으세요':'✨ 아래 ‘강화 창 열기’에서 첫 강화를 사 보세요';
   if($('guide').textContent!==tip)$('guide').textContent=tip;
   const can=gain()>0;
-  if(can)$('ready').textContent='💥 환생 가능';
+  if(can)$('ready').textContent=(n?`구매 가능 ${n}개 · `:'')+'💥 환생';
   $('t-nova').textContent=can?'환생 ●':'환생';
   $('after').hidden=s.sky<C.length;
   art.forEach((g,i)=>g.style.display=i<s.sky?'':'none');
