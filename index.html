@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>별빛 공방</title>
+<meta name="claude:search" content="별빛을 모으는 인크리멘탈(방치형 클리커) 게임입니다. 하늘에 랜덤으로 나타나는 별빛을 눌러 줍고 생산 시설과 강화를 사며, 초신성으로 환생해 영구 보너스를 얻습니다. 남색 밤하늘 분위기의 화면입니다.">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#0b1030;--panel:#171e48;--ink:#edf0ff;--mute:#aab3dd;--line:#343f76;--star:#ffd45c;--buy:#8d9bff;--on:#0b1030}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Gowun Dodum',sans-serif}
+main{max-width:440px;margin:auto;padding:20px}
+h1,h2,#light{font-family:'Gowun Batang',serif;margin:0}
+h1{font-size:1.4rem}h2{font-size:1.1rem;margin:0 0 8px}
+.sky{text-align:center}
+#light{font-size:2.6rem;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}
+.spark{position:absolute;width:52px;height:52px;padding:0;background:none;border:0;cursor:pointer;font-size:2.4rem;line-height:52px;color:var(--star);text-shadow:0 0 18px var(--star);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--star)}
+.item{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;padding:10px 12px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.item:disabled{opacity:.5;cursor:default}
+.item b{display:block}.item small{color:var(--mute)}
+.price{white-space:nowrap;align-self:center;background:var(--buy);color:var(--on);border-radius:6px;padding:2px 8px}
+.plain{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;margin-top:8px}
+section{margin-bottom:20px}
+dialog{width:min(92vw,420px);max-height:80vh;overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px}
+dialog::backdrop{background:rgba(8,12,30,.65)}
+[hidden]{display:none!important}
+html,body{height:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+main{height:100%;padding:16px}
+.sky{min-height:100%;display:flex;flex-direction:column;align-items:center}
+#field{flex:1;align-self:stretch;position:relative;touch-action:none;min-height:220px;margin:12px 0;border:1px dashed var(--line);border-radius:16px}
+#open-ups{order:1;align-items:center;min-height:60px;margin:12px 0 0;font-size:1.15rem}
+.plain{min-height:44px;padding:8px 20px}
+.item{min-height:60px}
+dialog{width:100%;max-width:480px;max-height:85%;margin:auto auto 0;border-radius:18px 18px 0 0;padding:20px 16px 0;overscroll-behavior:contain}
+dialog form{position:sticky;bottom:0;background:var(--bg);padding:4px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+dialog form .plain{width:100%;min-height:52px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--buy);color:var(--on)}
+.spark.gold{font-size:3rem;color:#ff7a00;background:radial-gradient(circle,rgba(255,179,0,.6),transparent 70%)}
+.fx{position:fixed;pointer-events:none;z-index:5;white-space:nowrap;color:var(--ink);font-weight:700;font-size:1.3rem}
+.fx.big{font-size:2.2rem;color:#ff7a00}
+.fx.bit{font-size:.9rem;color:var(--star)}
+.fx.bit.big{font-size:1.4rem;color:#ff9d00}
+body{background:radial-gradient(circle at 88% 7%,#fff6d8 0 16px,rgba(255,240,190,.25) 18px,transparent 60px),radial-gradient(ellipse 90% 35% at 30% 45%,rgba(122,92,214,.22),transparent 70%),linear-gradient(#050818,#101a4a 60%,#2b2a66);background-attachment:fixed}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#cfe0ff,transparent),radial-gradient(1px 1px at 150px 60px,#fff,transparent);background-size:180px 190px;animation:twinkle 4s ease-in-out infinite alternate}
+body::after{background-size:127px 143px;animation-delay:-2s;opacity:.5}
+@keyframes twinkle{from{opacity:.2}to{opacity:.8}}
+#field{border:1px solid rgba(170,180,255,.2);background:radial-gradient(ellipse at center,rgba(90,110,220,.12),transparent 75%)}
+.item,.plain{background-color:rgba(23,30,72,.85)}
+dialog{background:#0e1438}
+dialog form{background:#0e1438}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+.fx.crit{color:#5ff0ff}
+#guide{margin-top:8px;padding:8px 14px;border:1px solid var(--star);border-radius:12px;background:var(--panel)}
+.pre,#end-stat{white-space:pre-line}
+#art{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.6}
+</style>
+</head>
+<body>
+<svg id="art" viewBox="0 0 100 180" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+<main>
+<div class="sky">
+  <h1>별빛 공방</h1>
+  <div id="light">0</div>
+  <div class="mute">초당 <span id="rate">0</span> · 별 하나에 <span id="tap">1</span></div>
+  <div id="guide" role="status" hidden></div>
+  <div id="field" role="group" aria-label="별빛이 나타나는 하늘"></div>
+  <button class="item" id="open-ups" aria-haspopup="dialog"><b>강화 창 열기</b><span class="price" id="ready"></span></button>
+  <div style="display:flex;gap:8px"><button class="plain" id="mute"></button></div>
+</div>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <h2 id="dlg-title">공방</h2>
+  <div class="tabs"><button id="t-up" aria-pressed="true">별 강화</button><button id="t-col" aria-pressed="false">수집기 강화</button><button id="t-nova" aria-pressed="false">환생</button><button id="t-goal" aria-pressed="false">별자리</button></div>
+  <p class="mute">보유한 빛 <span id="dlg-light"></span></p>
+  <div id="tab-up">
+  <div id="ups"></div>
+  <p class="mute" id="empty">지금 열린 강화가 없어요. 빛을 더 모아 보세요.</p>
+  </div>
+  <div id="tab-col" hidden><div id="gens"></div><div id="cups"></div></div>
+  <div id="tab-nova" hidden>
+    <p>이번 생에서 별빛을 1만 이상 모으면 초신성을 터뜨릴 수 있어요. 터뜨리면 빛과 강화가 초기화되고, 별가루를 얻어요. 별가루로 아래의 영구 강화를 살 수 있어요.</p>
+    <p id="nova-info" class="mute"></p>
+    <button class="plain" id="nova">초신성 터뜨리기</button>
+    <h2>환생 강화</h2>
+    <div id="mups"></div>
+  </div>
+  <div id="tab-goal" hidden>
+    <p>별빛으로 별자리를 차례로 밝히고 마지막 북극성까지 켜면 엔딩이에요. 완성한 별자리는 환생해도 남아요.</p>
+    <div id="sky-list"></div>
+    <div id="after" hidden><button class="plain" id="again">엔딩 다시 보기</button> <button class="plain" id="replay">다시하기</button></div>
+  </div>
+  <form method="dialog"><button class="plain">닫기</button></form>
+</dialog>
+<dialog id="end" aria-labelledby="end-title">
+  <h2 id="end-title">✨ 밤하늘 완성</h2>
+  <p>북극성까지 모두 빛나고 있어요. 별빛 공방의 엔딩을 보셨습니다!</p>
+  <p id="end-stat" class="mute"></p>
+  <form method="dialog"><button class="plain">이어하기</button></form>
+</dialog>
+<script>
+const G=[];
+const U=[
+ ...G.map((g,i)=>[g[0]+' 개량',g[0]+' 생산 2배',g[1]*15,i])
+];
+const KEY='starlight-v3';
+const fresh=()=>({light:0,total:0,run:0,sky:0,st:{picked:0,gold:0,nova:0,sec:0,done:0},meta:[0,0,0,0,0],lv:[0,0,0,0,0,0,0,0,0,0,0,0,0],own:G.map(()=>0),up:[],dust:0,t:Date.now()});
+let s=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)s=Object.assign(fresh(),d)}catch(e){}
+s.lv=fresh().lv.map((z,i)=>s.lv[i]||0);s.lv[5]=Math.min(s.lv[5],5);
+const $=id=>document.getElementById(id);
+const has=k=>U.some((u,i)=>u[3]===k&&s.up.includes(i));
+const mult=()=>s.sky>4?2:1;
+const autoMult=()=>(s.sky>1?1.5:1)*mult();
+function grant(){if(s.meta[2])s.lv[7]=1;if(s.meta[3])s.lv[4]=1;if(s.meta[4])s.lv[10]=1}
+const period=()=>5-.5*s.lv[9];
+const rate=()=>s.lv[7]?(1+s.lv[8])/period()*autoMult():0;
+const tap=()=>(1+s.lv[1])*(1+.1*s.meta[0])*(s.sky>0?1.2:1)*mult();
+const cost=i=>Math.ceil(G[i][1]*1.15**s.own[i]);
+const NEED=10000; // 환생에 필요한 별빛
+const gain=()=>s.run<NEED?0:Math.floor(Math.sqrt(s.run/NEED)*(1+.1*s.meta[1]));
+function fmt(n){
+  if(n<1000)return String(Math.floor(n*10)/10);
+  const u=[[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']].find(x=>n>=x[0]);
+  return u?(n/u[0]).toFixed(2)+u[1]:Math.floor(n).toLocaleString('ko-KR');
+}
+const add=n=>{s.light+=n;s.total+=n;s.run+=n};
+function make(box,fn){
+  const b=document.createElement('button');b.className='item';
+  b.innerHTML='<span><b></b><small></small></span><span class="price"></span>';
+  b.onclick=()=>{fn();draw();save()};$(box).append(b);return b;
+}
+const gb=G.map((g,i)=>make('gens',()=>{const c=cost(i);if(s.light>=c){s.light-=c;s.own[i]++}}));
+const ub=U.map((u,i)=>make(typeof u[3]==='number'?'cups':'ups',()=>{if(s.light>=u[2]&&!s.up.includes(i)){s.light-=u[2];s.up.push(i)}}));
+// [이름, 최대 레벨, 첫 가격, 가격 배율, 설명]
+const L=[
+ ['별 무리',4,100,5,n=>`한 번에 ${1+n}개 생성`],
+ ['별 가치',20,20,1.8,n=>`별 하나에 기본 빛 ${1+n}`],
+ ['생성 속도',6,20,4,n=>`${(10-n)/10}초마다 생성`],
+ ['넓은 하늘',4,200,4,n=>`하늘에 최대 ${10+5*n}개`],
+ ['별 쓸어담기',1,1000,1,n=>n?'드래그로 별 줍기':'아직 눌러서만 줍기'],
+ ['황금 별 확률',5,300,3,n=>`황금 별 확률 ${10+2*n}%`],
+ ['황금 별 배수',8,500,2.5,n=>`황금 별은 ${10+5*n}배`],
+ ['수집기 해금',1,100,1,n=>n?'별을 자동으로 수집':'잠김'],
+ ['수집량',20,200,1.6,n=>`한 번에 별 ${1+n}개`],
+ ['수집 속도',8,300,2.5,n=>`${5-.5*n}초마다 수집`],
+ ['황금 별 해금',1,500,1,n=>n?'황금 별이 나타남':'잠김'],
+ ['자리비움 시간',8,500,2,n=>`자리비움 보상 최대 ${n}시간`],
+ ['수집 크리티컬',5,400,2.5,n=>`${5*n}% 확률로 5배 수집`]
+];
+const price=i=>L[i][2]*L[i][3]**s.lv[i];
+const lb=L.map((l,i)=>make(i<7||i===10?'ups':'cups',()=>{if(s.lv[i]<l[1]&&s.light>=price(i)){s.light-=price(i);s.lv[i]++}}));
+const gh=document.createElement('h2');gh.textContent='황금 별';$('ups').insertBefore(gh,lb[5]);$('ups').insertBefore(lb[10],lb[5]);
+for(const i of [1,2,0,3,4])$('ups').insertBefore(lb[i],gh);
+$('cups').insertBefore(lb[12],lb[11]);
+// 환생 강화: [이름, 최대 레벨, 첫 가격, 가격 배율, 설명]
+const M=[
+ ['별의 손끝',20,1,1.25,n=>`터치 획득량 +${10*n}%`],
+ ['별가루 정제',10,2,1.5,n=>`환생 별가루 +${10*n}%`],
+ ['기억하는 수집기',1,3,1,n=>n?'수집기 해금 상태로 시작':'직접 해금해야 함'],
+ ['익숙한 손길',1,5,1,n=>n?'드래그 영구 해금':'직접 해금해야 함'],
+ ['황금의 기억',1,10,1,n=>n?'황금 별 영구 해금':'직접 해금해야 함']
+];
+const mprice=i=>Math.ceil(M[i][2]*M[i][3]**s.meta[i]);
+const mb=M.map((m,i)=>make('mups',()=>{if(s.meta[i]<m[1]&&s.dust>=mprice(i)){s.dust-=mprice(i);s.meta[i]++;grant()}}));
+grant();
+function clock(t){const m=Math.floor(t/60);return `${Math.floor(m/60)}시간 ${m%60}분`}
+function statText(){
+  const q=s.st;
+  return (q.done?`엔딩까지 걸린 시간 ${clock(q.done)}\n`:'')+`플레이 시간 ${clock(q.sec)}\n주운 별 ${fmt(q.picked)}개\n주운 황금 별 ${fmt(q.gold)}개\n환생 ${q.nova}회\n모은 별빛 ${fmt(s.total)}`;
+}
+$('again').onclick=()=>{$('end-stat').textContent=statText();$('dlg').close();$('end').showModal()};
+const C=[['물고기자리',1e4,'주운 별의 빛 +20%'],['백조자리',1e5,'수집기 획득량 +50%'],['사자자리',5e5,'황금 별의 빛 +50%'],['오리온자리',2e6,'하늘의 최대 별 +10개'],['은하수',1e7,'모든 빛 2배'],['북극성',1e8,'최종 목표 · 밝히면 엔딩']];
+const cb=C.map((c,i)=>make('sky-list',()=>{
+  if(s.sky!==i||s.light<c[1])return;
+  s.light-=c[1];s.sky++;
+  if(s.sky===C.length){s.st.done=s.st.sec;$('end-stat').textContent=statText();$('dlg').close();$('end').showModal()}
+}));
+function set(b,name,desc,price,off){
+  b.querySelector('b').textContent=name;b.querySelector('small').textContent=desc;
+  b.querySelector('.price').textContent=price;b.disabled=off;
+}
+function draw(){
+  $('light').textContent=fmt(s.light);$('rate').textContent=fmt(rate());$('tap').textContent=fmt(tap());
+  G.forEach((g,i)=>set(gb[i],`${g[0]} ×${s.own[i]}`,`개당 초당 ${fmt(g[2]*(has(i)?2:1)*mult())}`,fmt(cost(i)),s.light<cost(i)));
+  U.forEach((u,i)=>{
+    set(ub[i],u[0],u[1],fmt(u[2]),s.light<u[2]);
+    ub[i].hidden=s.up.includes(i)||(typeof u[3]==='number'?s.own[u[3]]<5:s.total<u[2]/4)||(u[3]==='sp2'&&!has('sp1'))||(u[3]==='sp3'&&!has('sp2'));
+  });
+  L.forEach((l,i)=>{
+    const v=s.lv[i],full=v>=l[1];
+    set(lb[i],`${l[0]} Lv.${v}`,full?l[4](v):`${l[4](v)} → ${l[4](v+1)}`,full?'최대':fmt(price(i)),full||s.light<price(i));
+    if(((i===5||i===6)&&!s.lv[10])||((i===8||i===9||i===11||i===12)&&!s.lv[7])){lb[i].disabled=true;lb[i].querySelector('.price').textContent='🔒 잠김'}
+  });
+  M.forEach((m,i)=>{
+    const v=s.meta[i],full=v>=m[1];
+    set(mb[i],`${m[0]} Lv.${v}`,full?m[4](v):`${m[4](v)} → ${m[4](v+1)}`,full?'최대':`별가루 ${mprice(i)}`,full||s.dust<mprice(i));
+  });
+  C.forEach((c,i)=>{
+    const done=i<s.sky,next=i===s.sky;
+    set(cb[i],c[0],c[2],done?'✓ 완성':next?fmt(c[1]):`🔒 ${fmt(c[1])}`,!next||s.light<c[1]);
+  });
+  const n=[...cb,...mb,...lb,...gb,...ub].filter(b=>!b.hidden&&!b.disabled).length;
+  $('ready').textContent=n?`구매 가능 ${n}개`:'둘러보기';
+  $('empty').hidden=true;
+  const fresh1=s.st.picked===0&&s.lv.every(v=>!v),first=!s.st.nova&&!s.sky&&s.lv.every(v=>!v)&&s.light>=20;
+  $('guide').hidden=!(fresh1||first);
+  const tip=fresh1?'⬇ 하늘에 나타난 별을 눌러 별빛을 모으세요':'✨ 아래 ‘강화 창 열기’에서 첫 강화를 사 보세요';
+  if($('guide').textContent!==tip)$('guide').textContent=tip;
+  const can=gain()>0;
+  if(can)$('ready').textContent='💥 환생 가능';
+  $('t-nova').textContent=can?'환생 ●':'환생';
+  $('after').hidden=s.sky<C.length;
+  art.forEach((g,i)=>g.style.display=i<s.sky?'':'none');
+  $('dlg-light').textContent=fmt(s.light);
+  $('nova-info').textContent=`별가루 ${s.dust}개 · 지금 터뜨리면 +${gain()}개 · 이번 생에서 모은 빛 ${fmt(s.run)} / ${fmt(NEED)}`;
+  if(!armed)$('nova').disabled=gain()<1;
+}
+function save(){s.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+let armed=null;
+function confirmBtn(id,fn){
+  const b=$(id),label=b.textContent;
+  b.onclick=()=>{
+    if(armed===id){armed=null;b.textContent=label;fn();draw();save();return}
+    armed=id;b.textContent='한 번 더 누르면 실행';
+    setTimeout(()=>{if(armed===id)armed=null;b.textContent=label},3000);
+  };
+}
+confirmBtn('nova',()=>{const d=s.dust+gain(),t=s.total;const m=s.meta,k=s.sky,q=s.st;q.nova++;s=fresh();s.dust=d;s.total=t;s.meta=m;s.sky=k;s.st=q;grant();$('field').replaceChildren()});
+confirmBtn('replay',()=>{s=fresh();$('field').replaceChildren();$('dlg').close()});
+for(const k of ['up','col','nova','goal'])$('t-'+k).onclick=()=>{for(const j of ['up','col','nova','goal']){$('tab-'+j).hidden=j!==k;$('t-'+j).setAttribute('aria-pressed',j===k)}};
+$('open-ups').onclick=()=>{draw();$('dlg').showModal()};
+$('dlg').onclick=e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}};
+// 획득 효과 (하늘 밖에 붙여서 별 개수 제한에 포함되지 않게)
+function fx(cls,text,x,y,frames,ms){
+  const e=document.createElement('span');e.className=cls;e.textContent=text;e.setAttribute('aria-hidden','true');
+  e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);
+  e.animate(frames,{duration:ms,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove();
+}
+// 효과음
+let ac=null,lastSound=0,muted=false;
+try{muted=localStorage.getItem('starlight-mute')==='1'}catch(e){}
+function wake(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}
+}
+for(const t of ['pointerdown','pointerup','keydown'])document.addEventListener(t,wake,true);
+function sound(gold){
+  if(muted||!ac||(!gold&&ac.currentTime-lastSound<.05))return;
+  lastSound=ac.currentTime;
+  (gold?[880,1175,1568,2093]:[1100+Math.random()*200]).forEach((f,i)=>{
+    const t=ac.currentTime+i*.07,o=ac.createOscillator(),g=ac.createGain();
+    o.type=gold?'triangle':'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(gold?.06:.08,t);g.gain.exponentialRampToValueAtTime(.001,t+(gold?.3:.12));
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.35);
+  });
+}
+const muteText=()=>$('mute').textContent=muted?'🔇 소리 꺼짐':'🔊 소리 켜짐';
+$('mute').onclick=()=>{muted=!muted;muteText();try{localStorage.setItem('starlight-mute',muted?'1':'0')}catch(e){}};
+muteText();
+function pop(x,y,v,gold){
+  sound(gold);
+  const c='translate(-50%,-50%)';
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fx(gold?'fx big':'fx','+'+fmt(v),x,y,[{transform:c,opacity:1},{transform:calm?c:'translate(-50%,-180%)',opacity:0}],gold?1100:700);
+  if(calm)return;
+  const n=gold?12:5,d=gold?80:36;
+  for(let i=0;i<n;i++){
+    const a=Math.PI*2*i/n;
+    fx(gold?'fx bit big':'fx bit','✦',x,y,[{transform:c,opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(.3)`,opacity:0}],gold?800:450);
+  }
+}
+function autoPop(v,crit){
+  if(document.hidden)return;
+  const range=document.createRange();range.selectNodeContents($('light'));
+  const r=range.getBoundingClientRect(),c='translate(0,-50%)';
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fx(crit?'fx crit':'fx','+'+fmt(v),Math.min(r.right+8,innerWidth-70),r.top+r.height/2,[{transform:c,opacity:1},{transform:calm?c:'translate(0,-150%)',opacity:0}],800);
+}
+function spawn(){
+  const f=$('field');if(f.children.length>=10+5*s.lv[3]+(s.sky>3?10:0))return;
+  const b=document.createElement('button');const gold=s.lv[10]&&Math.random()<(10+2*s.lv[5])/100;
+  b.className=gold?'spark gold':'spark';b.textContent=gold?'✦':'★';b.setAttribute('aria-label',gold?'황금 별 줍기':'별빛 줍기');
+  b.style.left=`calc((100% - 52px) * ${Math.random()})`;b.style.top=`calc((100% - 52px) * ${Math.random()})`;
+  b.onclick=()=>{if(!b.isConnected)return;const r=b.getBoundingClientRect(),v=tap()*(gold?(10+5*s.lv[6])*(s.sky>2?1.5:1):1);b.remove();s.st.picked++;if(gold)s.st.gold++;pop(r.left+r.width/2,r.top+r.height/2,v,gold);add(v);draw();save()};
+  f.append(b);
+}
+for(let i=0;i<5;i++)spawn();
+(function loop(){setTimeout(()=>{for(let i=0;i<=s.lv[0];i++)spawn();loop()},1000-100*s.lv[2])})();
+// 드래그로 줍기: 누른 채 별 위를 지나가면 획득
+$('field').addEventListener('pointerdown',e=>{if(e.target.hasPointerCapture(e.pointerId))e.target.releasePointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{
+  if(!s.lv[4]||!(e.buttons&1))return;
+  const t=document.elementFromPoint(e.clientX,e.clientY);
+  if(t&&t.classList.contains('spark'))t.click();
+});
+// 자리를 비운 동안의 생산 (최대 8시간)
+add(rate()*Math.min(3600*s.lv[11],Math.max(0,(Date.now()-s.t)/1000)));
+// 밝힌 별자리 그림 (C와 같은 순서)
+const art=['8,40 16,34 24,40 30,32 24,26 16,34','62,30 72,38 82,46 92,54 M,86,30 72,38 60,54','10,92 14,80 24,76 30,84 26,94 42,100 54,92 26,94','68,80 86,76 80,96 76,98 72,100 66,120 84,118 80,96 M,68,80 72,100','0,150 18,138 36,142 52,128 70,126 84,110 100,104','18,20'].map((d,i)=>{
+  const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');
+  const add1=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);g.append(e)};
+  const parts=d.split(' M,').map(p=>p.split(' ').map(q=>q.split(',').map(Number)));
+  parts.forEach(p=>{
+    add1('polyline',{points:p.join(' '),fill:'none',stroke:i===4?'#b9a8ff':'#9fb4ff','stroke-width':i===4?5:.35,'stroke-opacity':i===4?.18:.7,'stroke-linecap':'round'});
+    p.forEach(([x,y])=>add1('circle',{cx:x,cy:y,r:i===5?2.6:.8,fill:'#fff'}));
+  });
+  if(i===5){add1('circle',{cx:18,cy:20,r:7,fill:'#fff3c4','fill-opacity':.25});add1('path',{d:'M18 8V32M6 20H30',stroke:'#fff3c4','stroke-width':.8})}
+  $('art').append(g);return g;
+});
+let last=Date.now();
+let acc=0;
+setInterval(()=>{
+  const now=Date.now();let dt=(now-last)/1000;if(dt>5)dt=Math.min(dt,3600*s.lv[11]);
+  if(!document.hidden)s.st.sec+=Math.min((now-last)/1000,1);
+  acc=s.lv[7]?acc+dt:0;last=now;
+  const k=Math.floor(acc/period());
+  if(k>0){
+    acc-=k*period();
+    const crit=k===1&&Math.random()<.05*s.lv[12],v=k*(1+s.lv[8])*autoMult()*(crit?5:1);
+    add(v);autoPop(v,crit);
+  }
+  draw();
+},100);
+setInterval(save,3000);addEventListener('pagehide',save);
+draw();
+</script>
+</body>
+</html>
