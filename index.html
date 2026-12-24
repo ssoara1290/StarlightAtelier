@@ -65,6 +65,9 @@ dialog form{background:#0e1438}
 #field.hot{border:2px solid #ff9d00;box-shadow:0 0 24px rgba(255,140,0,.6) inset}
 .tabs{gap:4px}
 .tabs button{font-size:.85rem;padding:0 2px}
+.ring{position:fixed;width:220px;height:220px;border-radius:50%;border:3px solid #c9a8ff;background:radial-gradient(circle,rgba(190,140,255,.35),transparent 70%);pointer-events:none;z-index:4}
+.spark.gold{z-index:1}
+body.awake #art{opacity:1}
 </style>
 </head>
 <body>
@@ -83,7 +86,7 @@ dialog form{background:#0e1438}
 </main>
 <dialog id="dlg" aria-labelledby="dlg-title">
   <h2 id="dlg-title">공방</h2>
-  <div class="tabs"><button id="t-up" aria-pressed="true">별 강화</button><button id="t-col" aria-pressed="false">수집기 강화</button><button id="t-fev" aria-pressed="false">피버</button><button id="t-nova" aria-pressed="false">환생</button><button id="t-goal" aria-pressed="false">별자리</button></div>
+  <div class="tabs"><button id="t-up" aria-pressed="true">별 강화</button><button id="t-col" aria-pressed="false">수집기 강화</button><button id="t-fev" aria-pressed="false">피버</button><button id="t-nova" aria-pressed="false">환생</button><button id="t-goal" aria-pressed="false">별자리</button><button id="t-asc" aria-pressed="false" hidden>초월</button></div>
   <p class="mute">보유한 빛 <span id="dlg-light"></span></p>
   <div id="tab-up">
   <div id="ups"></div>
@@ -92,11 +95,19 @@ dialog form{background:#0e1438}
   <div id="tab-col" hidden><div id="gens"></div><div id="cups"></div></div>
   <div id="tab-fev" hidden><p>손으로 별을 주워 게이지를 채우면 피버가 시작돼요. 환생하면 초기화돼요.</p><div id="fups"></div></div>
   <div id="tab-nova" hidden>
-    <p>이번 생에서 별빛을 50만 이상 모으면 초신성을 터뜨릴 수 있어요. 50만마다 별가루 1개를 받아요. 터뜨리면 빛과 강화가 초기화되고, 별가루를 얻어요. 별가루로 아래의 영구 강화를 살 수 있어요.</p>
+    <p>보유한 별빛이 50만 이상이면 초신성을 터뜨릴 수 있어요. 터뜨리는 순간 가진 50만마다 별가루 1개를 받아요. 터뜨리면 빛과 강화가 초기화되고, 별가루를 얻어요. 별가루로 아래의 영구 강화를 살 수 있어요.</p>
     <p id="nova-info" class="mute"></p>
     <button class="plain" id="nova">초신성 터뜨리기</button>
     <h2>환생 강화</h2>
+    <p id="awake-info" class="mute"></p>
     <div id="mups"></div>
+  </div>
+  <div id="tab-asc" hidden>
+    <p>초월하면 별빛, 강화, 별가루, 환생 강화, 별자리가 초기화돼요. 가진 별가루 1,000개마다 초월석 1개를 받아요.</p>
+    <p id="asc-info" class="mute"></p>
+    <button class="plain" id="asc-go">초월하기</button>
+    <h2>초월 강화</h2>
+    <div id="asups"></div>
   </div>
   <div id="tab-goal" hidden>
     <p>별빛으로 별자리를 차례로 밝히고 마지막 북극성까지 켜면 엔딩이에요. 완성한 별자리는 환생해도 남아요.</p>
@@ -113,7 +124,7 @@ dialog form{background:#0e1438}
 </dialog>
 <dialog id="end" aria-labelledby="end-title">
   <h2 id="end-title">✨ 밤하늘 완성</h2>
-  <p>북극성까지 모두 빛나고 있어요. 별빛 공방의 엔딩을 보셨습니다!</p>
+  <p>북극성까지 모두 빛나고 있어요. 강화 창에 초월 탭이 열렸어요. 별빛 공방의 엔딩을 보셨습니다!</p>
   <p id="end-stat" class="mute"></p>
   <form method="dialog"><button class="plain">이어하기</button></form>
 </dialog>
@@ -123,13 +134,16 @@ const U=[
  ...G.map((g,i)=>[g[0]+' 개량',g[0]+' 생산 2배',g[1]*15,i])
 ];
 const KEY='starlight-v3';
-const fresh=()=>({c7:1,x10:1,light:0,total:0,run:0,sky:0,st:{picked:0,gold:0,nova:0,sec:0,done:0},meta:[0,0,0,0,0,0,0,0],fg:0,lv:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],own:G.map(()=>0),up:[],dust:0,t:Date.now()});
+const fresh=()=>({c7:1,x10:1,asc:{n:0,stones:0,up:[0,0,0,0,0]},light:0,total:0,run:0,sky:0,st:{picked:0,gold:0,nova:0,sec:0,done:0},meta:[0,0,0,0,0,0,0,0,0,0],fg:0,lv:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],own:G.map(()=>0),up:[],dust:0,t:Date.now()});
 let s=fresh();
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){s=Object.assign(fresh(),d);if(!d.x10)for(const k of ['light','total','run'])s[k]=Math.round(s[k]*10);if(!d.c7&&s.sky>=6)s.sky=7}}catch(e){}
 s.lv=fresh().lv.map((z,i)=>s.lv[i]||0);s.meta=fresh().meta.map((z,i)=>s.meta[i]||0);s.lv[5]=Math.min(s.lv[5],5);s.lv[2]=Math.min(s.lv[2],5);
 const $=id=>document.getElementById(id);
 const has=k=>U.some((u,i)=>u[3]===k&&s.up.includes(i));
-const mult=()=>s.sky>4?2:1;
+const awake=()=>M.every((m,i)=>s.meta[i]>=m[1]); // 환생 강화를 전부 채우면 각성
+const mult=()=>(s.sky>4?2:1)*(awake()?2:1)*(s.asc.up[0]?10:1);
+const need=()=>(200-20*s.lv[16])*(s.asc.up[4]?.5:1);
+const dur=()=>(10+2*s.lv[15])*(s.asc.up[4]?3:1);
 const autoMult=()=>(s.sky>1?1.5:1)*mult();
 function grant(){if(s.meta[2])s.lv[7]=1;if(s.meta[3])s.lv[4]=1;if(s.meta[4])s.lv[10]=1;if(s.meta[6])s.lv[13]=1}
 const period=()=>(5-.5*s.lv[9])/fm();
@@ -140,7 +154,7 @@ const tap=()=>10*(1+s.lv[1])*(1+.1*s.meta[0])*(s.sky>0?1.2:1)*mult();
 const cost=i=>Math.ceil(G[i][1]*1.15**s.own[i]);
 const GAP=[1000,800,600,400,200,100]; // 별 생성 간격(ms)
 const NEED=500000; // 환생에 필요한 별빛
-const gain=()=>s.run<NEED?0:Math.floor(Math.floor(s.run/NEED)*(1+.1*s.meta[1])+1e-9)+s.meta[7];
+const gain=()=>s.light<NEED?0:Math.floor(Math.floor(s.light/NEED)*(1+.1*s.meta[1])+1e-9)+s.meta[7];
 function fmt(n){
   const v=Math.round(n);
   const u=[[1e12,'조'],[1e8,'억'],[1e4,'만']].find(x=>v>=x[0]);
@@ -189,13 +203,36 @@ const M=[
  ['황금의 기억',1,10,1,n=>n?'황금 별 영구 해금':'직접 해금해야 함'],
  ['별빛 주머니',5,5,2,n=>`환생 후 별빛 ${fmt(20000*n)} 보유하고 시작`],
  ['피버의 불씨',1,8,1,n=>n?'피버 해금 상태로 시작':'직접 해금해야 함'],
- ['별가루 모으기',5,10,2,n=>`환생할 때 별가루 +${n}개`]
+ ['별가루 모으기',5,10,2,n=>`환생할 때 별가루 +${n}개`],
+ ['빅뱅',5,15,2,n=>`${4*n}% 확률로 주변 별까지 수집`],
+ ['별의 인력',5,8,2,n=>`${8*n}% 확률로 별이 가운데에 생성 (피버 중 2배)`]
 ];
 const mprice=i=>Math.ceil(M[i][2]*M[i][3]**s.meta[i]);
 const mb=M.map((m,i)=>make('mups',()=>{if(s.meta[i]<m[1]&&s.dust>=mprice(i)){s.dust-=mprice(i);s.meta[i]++;grant()}}));
-for(const i of [5,6])$('mups').insertBefore(mb[i],mb[4]);
+for(const i of [5,6,9])$('mups').insertBefore(mb[i],mb[4]);
 grant();
 function clock(t){const m=Math.floor(t/60);return `${Math.floor(m/60)}시간 ${m%60}분`}
+// 초월 강화: [이름, 초월석 가격, 설명]
+const A=[
+ ['초월의 빛',1,'모든 빛 10배'],
+ ['살아있는 수집기',2,'수집기가 하늘의 별을 직접 주움 (황금 별 먼저)'],
+ ['영원한 기억',3,'초월해도 환생 강화 유지'],
+ ['초신성 폭발',4,'빅뱅이 화면 전체를 쓸어 담음'],
+ ['피버 폭주',8,'피버 필요 별 절반, 시간 3배']
+];
+const ab=A.map((a,i)=>make('asups',()=>{if(!s.asc.up[i]&&s.asc.stones>=a[1]){s.asc.stones-=a[1];s.asc.up[i]=1}}));
+confirmBtn('asc-go',()=>{
+  if(s.dust<1000)return;
+  const a=s.asc,q=s.st,t=s.total,meta=a.up[2]?s.meta:fresh().meta;
+  a.stones+=Math.floor(s.dust/1000);a.n++;
+  s=fresh();s.asc=a;s.st=q;s.total=t;s.meta=meta;s.light=20000*s.meta[5];
+  feverEnd=0;grant();$('field').replaceChildren();
+});
+setInterval(()=>{
+  if(!s.asc.up[1]||!s.lv[7]||document.hidden)return;
+  const f=$('field'),o=f.querySelector('.gold')||f.firstElementChild;
+  if(o){quiet=true;o.click();quiet=false}
+},500);
 function statText(){
   const q=s.st;
   return (q.done?`엔딩까지 걸린 시간 ${clock(q.done)}\n`:'')+`플레이 시간 ${clock(q.sec)}\n주운 별 ${fmt(q.picked)}개\n주운 황금 별 ${fmt(q.gold)}개\n환생 ${q.nova}회\n모은 별빛 ${fmt(s.total)}`;
@@ -231,7 +268,7 @@ function draw(){
     const done=i<s.sky,next=i===s.sky;
     set(cb[i],c[0],c[2],done?'✓ 완성':next?fmt(c[1]):`🔒 ${fmt(c[1])}`,!next||s.light<c[1]);
   });
-  const n=[...cb,...mb,...lb,...gb,...ub].filter(b=>!b.hidden&&!b.disabled).length;
+  const n=[...ab,...cb,...mb,...lb,...gb,...ub].filter(b=>!b.hidden&&!b.disabled).length;
   $('ready').textContent=n?`구매 가능 ${n}개`:'둘러보기';
   $('empty').hidden=true;
   const fresh1=s.st.picked===0&&s.lv.every(v=>!v),first=!s.st.nova&&!s.sky&&s.lv.every(v=>!v)&&s.light>=200;
@@ -243,14 +280,22 @@ function draw(){
   $('t-nova').textContent=can?'환생 ●':'환생';
   $('after').hidden=s.sky<C.length;
   art.forEach((g,i)=>g.style.display=i<s.sky?'':'none');
-  const hot=inFever(),need=200-20*s.lv[16];
+  const hot=inFever(),goal=need();
   $('fever').hidden=!s.lv[13];
-  $('fever-text').textContent=hot?`🔥 피버! ${fm()}배 · ${Math.ceil((feverEnd-Date.now())/1000)}초`:`피버 게이지 ${s.fg} / ${need}`;
-  $('fever-bar').max=hot?10+2*s.lv[15]:need;
+  $('fever-text').textContent=hot?`🔥 피버! ${fm()}배 · ${Math.ceil((feverEnd-Date.now())/1000)}초`:`피버 게이지 ${s.fg} / ${goal}`;
+  $('fever-bar').max=hot?dur():goal;
   $('fever-bar').value=hot?(feverEnd-Date.now())/1000:s.fg;
   $('field').classList.toggle('hot',hot);
+  const lvSum=M.reduce((a,m,i)=>a+Math.min(s.meta[i],m[1]),0),lvMax=M.reduce((a,m)=>a+m[1],0);
+  $('awake-info').textContent=awake()?'🌟 별의 각성: 모든 빛 2배':`별의 각성 ${lvSum} / ${lvMax} 레벨 · 전부 채우면 모든 빛 2배`;
+  document.body.classList.toggle('awake',awake());
+  const open=s.sky>=C.length||s.asc.n>0;
+  $('t-asc').hidden=!open;
+  $('asc-info').textContent=`초월석 ${s.asc.stones}개 · 지금 초월하면 +${Math.floor(s.dust/1000)}개 · 보유 별가루 ${s.dust} / 1,000`;
+  if(!armed)$('asc-go').disabled=!open||s.dust<1000;
+  A.forEach((a,i)=>set(ab[i],a[0],a[2],s.asc.up[i]?'보유':`초월석 ${a[1]}`,!!s.asc.up[i]||s.asc.stones<a[1]));
   $('dlg-light').textContent=fmt(s.light);
-  $('nova-info').textContent=`별가루 ${s.dust}개 · 지금 터뜨리면 +${gain()}개 · 이번 생에서 모은 빛 ${fmt(s.run)} / ${fmt(NEED)}`;
+  $('nova-info').textContent=`별가루 ${s.dust}개 · 지금 터뜨리면 +${gain()}개 · 보유한 별빛 ${fmt(s.light)} / ${fmt(NEED)}`;
   if(!armed)$('nova').disabled=gain()<1;
 }
 function save(){s.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
@@ -263,9 +308,9 @@ function confirmBtn(id,fn){
     setTimeout(()=>{if(armed===id)armed=null;b.textContent=label},3000);
   };
 }
-confirmBtn('nova',()=>{const d=s.dust+gain(),t=s.total;const m=s.meta,k=s.sky,q=s.st;q.nova++;s=fresh();s.dust=d;s.total=t;s.meta=m;s.sky=k;s.st=q;feverEnd=0;s.light=20000*s.meta[5];grant();$('field').replaceChildren()});
+confirmBtn('nova',()=>{const d=s.dust+gain(),t=s.total;const m=s.meta,k=s.sky,q=s.st,a=s.asc;q.nova++;s=fresh();s.dust=d;s.total=t;s.meta=m;s.sky=k;s.st=q;s.asc=a;feverEnd=0;s.light=20000*s.meta[5];grant();$('field').replaceChildren()});
 confirmBtn('replay',()=>{s=fresh();$('field').replaceChildren();$('dlg').close()});
-for(const k of ['up','col','fev','nova','goal'])$('t-'+k).onclick=()=>{for(const j of ['up','col','fev','nova','goal']){$('tab-'+j).hidden=j!==k;$('t-'+j).setAttribute('aria-pressed',j===k)}};
+for(const k of ['up','col','fev','nova','goal','asc'])$('t-'+k).onclick=()=>{for(const j of ['up','col','fev','nova','goal','asc']){$('tab-'+j).hidden=j!==k;$('t-'+j).setAttribute('aria-pressed',j===k)}};
 $('open-ups').onclick=()=>{draw();$('dlg').showModal()};
 $('dlg').onclick=e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}};
 // 획득 효과 (하늘 밖에 붙여서 별 개수 제한에 포함되지 않게)
@@ -275,14 +320,14 @@ function fx(cls,text,x,y,frames,ms){
   e.animate(frames,{duration:ms,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove();
 }
 // 효과음
-let ac=null,lastSound=0,muted=false;
+let ac=null,lastSound=0,muted=false,quiet=false;
 try{muted=localStorage.getItem('starlight-mute')==='1'}catch(e){}
 function wake(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}
 }
 for(const t of ['pointerdown','pointerup','keydown'])document.addEventListener(t,wake,true);
 function sound(gold){
-  if(muted||!ac||(!gold&&ac.currentTime-lastSound<.05))return;
+  if(quiet||muted||!ac||(!gold&&ac.currentTime-lastSound<.05))return;
   lastSound=ac.currentTime;
   (gold?[880,1175,1568,2093]:[1100+Math.random()*200]).forEach((f,i)=>{
     const t=ac.currentTime+i*.07,o=ac.createOscillator(),g=ac.createGain();
@@ -319,14 +364,35 @@ const inFever=()=>Date.now()<feverEnd;
 const fm=()=>inFever()?(20+6*s.lv[14])/10*(s.sky>5?2:1):1;
 function charge(){
   if(!s.lv[13]||inFever())return;
-  if(++s.fg>=200-20*s.lv[16]){s.fg=0;feverEnd=Date.now()+1000*(10+2*s.lv[15])}
+  if(++s.fg>=need()){s.fg=0;feverEnd=Date.now()+1000*dur()}
+}
+// 빅뱅: 일정 확률로 반경 110px 안의 별을 함께 수집 (연쇄 발동은 없음)
+// 빅뱅 효과음: 낮게 떨어지는 부드러운 "풍"
+function bangSound(){
+  if(quiet||muted||!ac)return;
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(140,t+.3);
+  g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36);
+}
+let banging=false;
+function bang(x,y){
+  if(banging||Math.random()>=.04*s.meta[8])return;
+  banging=true;bangSound();
+  fx('ring','',x,y,[{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:`translate(-50%,-50%) scale(${s.asc.up[3]?8:1})`,opacity:0}],500);
+  for(const o of [...$('field').children]){
+    const q=o.getBoundingClientRect();
+    if(Math.hypot(q.left+q.width/2-x,q.top+q.height/2-y)<=(s.asc.up[3]?1e9:110))o.click();
+  }
+  banging=false;
 }
 function spawn(){
   const f=$('field');if(f.children.length>=10+10*s.lv[3]+(s.sky>3?10:0))return;
   const b=document.createElement('button');const gold=s.lv[10]&&Math.random()<(10+2*s.lv[5])/100;
   b.className=gold?'spark gold':'spark';b.textContent=gold?'✦':'★';b.setAttribute('aria-label',gold?'황금 별 줍기':'별빛 줍기');
-  b.style.left=`calc((100% - 52px) * ${Math.random()})`;b.style.top=`calc((100% - 52px) * ${Math.random()})`;
-  b.onclick=()=>{if(!b.isConnected)return;const r=b.getBoundingClientRect(),v=tap()*(gold?(10+5*s.lv[6])*(s.sky>2?1.5:1):1)*fm();b.remove();charge();s.st.picked++;if(gold)s.st.gold++;pop(r.left+r.width/2,r.top+r.height/2,v,gold);add(v);draw();save()};
+  const pull=Math.random()<.08*s.meta[9]*(inFever()?2:1),at=()=>pull?.3+.4*Math.random():Math.random();
+  b.style.left=`calc((100% - 52px) * ${at()})`;b.style.top=`calc((100% - 52px) * ${at()})`;
+  b.onclick=()=>{if(!b.isConnected)return;const r=b.getBoundingClientRect(),v=tap()*(gold?(10+5*s.lv[6])*(s.sky>2?1.5:1):1)*fm();b.remove();charge();bang(r.left+r.width/2,r.top+r.height/2);s.st.picked++;if(gold)s.st.gold++;pop(r.left+r.width/2,r.top+r.height/2,v,gold);add(v);draw();save()};
   f.append(b);
 }
 for(let i=0;i<5;i++)spawn();
