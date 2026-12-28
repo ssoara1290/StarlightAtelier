@@ -416,7 +416,7 @@ async function loadBoard(){
 function openBoard(){$('dlg').close();$('end').close();renderMe();$('board').showModal();loadBoard()}
 $('open-board').onclick=$('end-board').onclick=openBoard;
 $('again').onclick=()=>{$('end-stat').textContent=statText();$('dlg').close();$('end').showModal()};
-const C=[['물고기자리',1e5,'주운 별의 빛 +20%'],['백조자리',2e6,'수집기 획득량 +50%'],['사자자리',2e7,'황금 별의 빛 +50%'],['오리온자리',3e8,'하늘의 최대 별 +10개'],['은하수',3e9,'모든 빛 2배'],['불사조자리',8e9,'피버 배수 2배'],['북극성',4e10,'최종 목표 · 밝히면 엔딩']];
+const C=[['물고기자리',1e5,'주운 별의 빛 +20%'],['백조자리',2e6,'수집기 획득량 +50%'],['사자자리',2e7,'황금 별의 빛 +50%'],['오리온자리',3e8,'하늘의 최대 별 +10개'],['은하수',2e9,'모든 빛 2배'],['불사조자리',5e9,'피버 배수 2배'],['북극성',2.5e10,'최종 목표 · 밝히면 엔딩']];
 const cp=i=>C[i][1]*Math.min(s.asc.n+1,4); // 초월 회차별 별자리 가격
 const cb=C.map((c,i)=>make('sky-list',()=>{
   if(s.sky!==i||s.light<cp(i))return;
