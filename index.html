@@ -215,7 +215,7 @@ const U=[
 ];
 const KEY='starlight-v3';
 // 랭킹: 처음부터 시작한 게임만 기록. rk = {id 도전 번호, off 자리비움 초, done 엔딩 여부}
-const RANK_API=''; // Vercel 서버 주소 (예: https://내프로젝트.vercel.app). 비어 있으면 랭킹 꺼짐
+const RANK_API='https://starlightatelier.vercel.app'; // Vercel 서버 주소. 비어 있으면 랭킹 꺼짐
 const newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
 const newRun=()=>({id:newId(),off:0,done:false});
 const fresh=()=>({rk:null,c7:1,x10:1,asc:{n:0,stones:0,up:[0,0,0,0,0]},light:0,total:0,run:0,sky:0,st:{picked:0,gold:0,nova:0,sec:0,done:0},meta:[0,0,0,0,0,0,0,0,0,0],fg:0,lv:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],own:G.map(()=>0),up:[],dust:0,t:Date.now()});
