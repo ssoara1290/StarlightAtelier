@@ -176,7 +176,7 @@ dialog form{position:sticky;bottom:0;margin-top:8px;background:var(--deep);paddi
     <div id="mups"></div>
   </div>
   <div id="tab-asc" hidden>
-    <p class="lede">초월하면 별빛, 강화, 별가루, 환생 강화, 별자리가 초기화돼요. 별가루 2,500개마다 초월석 1개를 받아요.</p>
+    <p class="lede">초월하면 별빛, 강화, 별가루, 환생 강화, 별자리가 초기화돼요. 별가루 25,000개마다 초월석 1개를 받아요.</p>
     <p id="asc-info" class="figure pre"></p>
     <button class="plain" id="asc-go">초월하기</button>
     <h2>초월 능력</h2>
@@ -255,7 +255,7 @@ const tap=()=>10*(1+s.lv[1])*(1+.1*s.meta[0])*(s.sky>0?1.2:1)*mult();
 const cost=i=>Math.ceil(G[i][1]*1.15**s.own[i]);
 const GAP=[1000,800,600,400,200,100]; // 별 생성 간격(ms)
 const NEED=1000000;
-const STONE=2500; // 초월석 1개에 필요한 별가루 // 환생에 필요한 별빛
+const STONE=25000; // 초월석 1개에 필요한 별가루 // 환생에 필요한 별빛
 const gain=()=>s.light<NEED?0:Math.floor(Math.floor(s.light/NEED)*(1+.1*s.meta[1])+1e-9)+s.meta[7];
 function fmt(n){
   const v=Math.round(n);
@@ -668,7 +668,7 @@ function spawn(rain){
   }
 }
 for(let i=0;i<5;i++)spawn();
-(function loop(){setTimeout(()=>{for(let i=0,n=Math.round((1+s.lv[0])*fm());i<n;i++)spawn();loop()},[1000,800,600,400,200,100][s.lv[2]])})();
+(function loop(){setTimeout(()=>{for(let i=0,n=Math.floor((1+s.lv[0])*(inFever()?1.5:1)+Math.random());i<n;i++)spawn();loop()},[1000,800,600,400,200,100][s.lv[2]])})();
 // 드래그로 줍기: 누른 채 별 위를 지나가면 획득
 $('field').addEventListener('pointerdown',e=>{if(e.target.hasPointerCapture(e.pointerId))e.target.releasePointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{
