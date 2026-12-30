@@ -219,6 +219,7 @@ dialog form{position:sticky;bottom:0;margin-top:8px;background:var(--deep);paddi
 <dialog id="end" aria-labelledby="end-title">
   <h2 id="end-title">밤하늘 완성</h2>
   <p>북극성까지 모두 빛나고 있어요. 강화 창에 초월 탭이 열렸어요. 별빛 공방의 엔딩을 보셨습니다!</p>
+  <p>북극성의 가호를 받았어요. 모든 빛이 50% 늘고, 환생과 초월을 해도 유지돼요.</p>
   <p id="end-stat" class="mute"></p>
   <button class="plain" id="end-board">랭킹에 기록 올리기</button>
   <form method="dialog"><button class="plain">이어하기</button></form>
@@ -242,7 +243,8 @@ s.lv=fresh().lv.map((z,i)=>s.lv[i]||0);s.meta=fresh().meta.map((z,i)=>s.meta[i]|
 const $=id=>document.getElementById(id);
 const has=k=>U.some((u,i)=>u[3]===k&&s.up.includes(i));
 const awake=()=>M.every((m,i)=>s.meta[i]>=m[1]); // 환생 강화를 전부 채우면 각성
-const mult=()=>(s.sky>4?2:1)*(awake()?2:1)*(s.asc.up[0]?5:1);
+const blessed=()=>s.sky>6||s.asc.n>0||s.st.done>0; // 북극성의 가호: 첫 엔딩 뒤로 환생·초월해도 유지
+const mult=()=>(s.sky>4?2:1)*(awake()?2:1)*(s.asc.up[0]?5:1)*(blessed()?1.5:1);
 const need=()=>(200-20*s.lv[16])*(s.asc.up[4]?.5:1);
 const dur=()=>(10+2*s.lv[15])*(s.asc.up[4]?3:1);
 const autoMult=()=>(s.sky>1?1.5:1)*mult();
@@ -416,7 +418,7 @@ async function loadBoard(){
 function openBoard(){$('dlg').close();$('end').close();renderMe();$('board').showModal();loadBoard()}
 $('open-board').onclick=$('end-board').onclick=openBoard;
 $('again').onclick=()=>{$('end-stat').textContent=statText();$('dlg').close();$('end').showModal()};
-const C=[['물고기자리',1e5,'주운 별의 빛 +20%'],['백조자리',2e6,'수집기 획득량 +50%'],['사자자리',2e7,'황금 별의 빛 +50%'],['오리온자리',3e8,'하늘의 최대 별 +10개'],['은하수',2e9,'모든 빛 2배'],['불사조자리',5e9,'피버 배수 2배'],['북극성',2.5e10,'최종 목표 · 밝히면 엔딩']];
+const C=[['물고기자리',1e5,'주운 별의 빛 +20%'],['백조자리',2e6,'수집기 획득량 +50%'],['사자자리',2e7,'황금 별의 빛 +50%'],['오리온자리',3e8,'하늘의 최대 별 +10개'],['은하수',2e9,'모든 빛 2배'],['불사조자리',5e9,'피버 배수 2배'],['북극성',2e10,'엔딩 · 북극성의 가호(모든 빛 +50%)']];
 const cp=i=>C[i][1]*Math.min(s.asc.n+1,4); // 초월 회차별 별자리 가격
 const cb=C.map((c,i)=>make('sky-list',()=>{
   if(s.sky!==i||s.light<cp(i))return;
